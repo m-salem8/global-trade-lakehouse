@@ -100,3 +100,9 @@ def test_api_timeout(monkeypatch):
     with pytest.raises(requests.exceptions.Timeout):
 
         extract_exchange_rates.fetch_exchange_rates()
+
+
+# Temporary test to verify branch protection
+
+# def test_branch_protection():
+#    assert 1 == 2
