@@ -1,10 +1,12 @@
-# Test AWS authentication using OIDC
+# Automated extraction of exchange rates and currency data
 
 name: Extract Trade Data
 
+# Manual workflow trigger
 on:
   workflow_dispatch:
 
+# GitHub permissions
 permissions:
   id-token: write
   contents: read
@@ -14,11 +16,37 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1 - Download repository files
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # Step 2 - Configure Python environment
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+
+      # Step 3 - Install required Python libraries
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+
+      # Step 4 - Authenticate to AWS using OIDC
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: arn:aws:iam::282853714980:role/github-global-trade-role
           aws-region: eu-central-1
 
+      # Step 5 - Verify AWS authentication
       - name: Verify AWS identity
         run: aws sts get-caller-identity
+
+      # Step 6 - Extract and upload exchange rates
+      - name: Extract exchange rates
+        run: python extraction/extract_exchange_rates.py
+
+      # Step 7 - Extract and upload currency reference data
+      - name: Extract currencies
+        run: python extraction/extract_currencies.py
